@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Home — Gayatri Bhatkulkar{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <h2>Hello — I'm Gayatri</h2>
+    <p>I'm a developer building simple, reliable web apps. Welcome to my portfolio.</p>
+  </section>
+
+  <section class="cards">
+    <article class="card">
+      <h3>About me</h3>
+      <p>Curious engineer with interest in web development and cloud deployments.</p>
+      <a class="btn" href="{{ url_for('about') }}">Learn more</a>
+    </article>
+    <article class="card">
+      <h3>Projects</h3>
+      <p>Selected works:</p>
+      <ul class="project-list">
+        {% for p in projects %}
+          <li>
+            <strong>{{ p.title }}</strong> — {{ p.description }}
+            {% if p.url and p.url != '#' %}
+              <a href="{{ p.url }}">View</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      <a class="btn" href="{{ url_for('projects') }}">See all projects</a>
+    </article>
+    <article class="card">
+      <h3>Contact</h3>
+      <p>Get in touch for collaborations or freelance work.</p>
+      <a class="btn" href="{{ url_for('contact') }}">Contact me</a>
+    </article>
+  </section>
+{% endblock %}

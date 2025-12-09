@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Projects — Gayatri Bhatkulkar{% endblock %}
+
+{% block content %}
+  <h2>Projects</h2>
+  <ul class="project-list">
+    {% for p in projects %}
+      <li>
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.description }}</p>
+        {% if p.url and p.url != '#' %}
+          <p><a href="{{ p.url }}">View project</a></p>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

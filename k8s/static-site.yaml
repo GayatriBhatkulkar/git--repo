@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: static-site-files
+data:
+  index.html: |
+    <!doctype html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width,initial-scale=1" />
+      <title>Static Site - Flask Webapp</title>
+      <link rel="stylesheet" href="/styles.css" />
+    </head>
+    <body>
+      <div class="container">
+        <h1>Welcome to the Static Site</h1>
+        <p>This is a small static site served on port 8080 via a Kubernetes Deployment using a ConfigMap volume.</p>
+        <p>Replace these files in <code>static-site/</code> to customize content.</p>
+        <p><a href="/">Refresh</a></p>
+      </div>
+    </body>
+    </html>
+  styles.css: |
+    body { font-family: Arial, Helvetica, sans-serif; background: #f7f9fc; color: #222; margin: 0; padding: 40px; }
+    .container { max-width: 720px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.06);} 
+    h1 { color: #0b74de; }
+    a { color: #0b74de; text-decoration: none; }
+    code { background:#f2f4f7; padding:2px 6px; border-radius:4px; }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: static-site
+  labels:
+    app: static-site
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: static-site
+  template:
+    metadata:
+      labels:
+        app: static-site
+    spec:
+      containers:
+        - name: static-site
+          image: python:3.11-slim
+          command: ["sh", "-c", "cd /usr/src/app && python -m http.server 8080"]
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: static-files
+              mountPath: /usr/src/app
+      volumes:
+        - name: static-files
+          configMap:
+            name: static-site-files
+            defaultMode: 420
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: static-site
+spec:
+  type: LoadBalancer
+  selector:
+    app: static-site
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
